@@ -36,7 +36,7 @@ def words(value: int) -> list[int]:
     return [value & 0xFFFF, value >> 16]
 
 
-def seed(unit: MockModbusUnit, firmware: int = 433) -> None:
+def seed(unit: MockModbusUnit) -> None:
     """Seed a valve that is heating and has no malfunction."""
     unit.holding.update(
         {
@@ -57,7 +57,7 @@ def seed(unit: MockModbusUnit, firmware: int = 433) -> None:
             65: words(70000),  # cooling energy -> 70000 kWh
             71: words(98765),  # heating energy -> 98765 kWh
             100: list(SERIAL_NUMBER),
-            103: firmware,
+            103: 302,  # communication module -> 3.02
             104: 0,
             107: 0,  # bus fail action after startup -> off
             108: 2,  # bus fail action -> close

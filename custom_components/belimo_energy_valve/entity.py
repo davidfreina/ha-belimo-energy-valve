@@ -46,7 +46,8 @@ class EnergyValveEntity(CoordinatorEntity[EnergyValveCoordinator]):
             model=MODEL,
             name=entry.title,
             serial_number=_serial_number(self.valve),
-            sw_version=self.valve.firmware_version,
+            # Not on Modbus: the version there is the communication module's.
+            sw_version=None,
         )
 
     @property

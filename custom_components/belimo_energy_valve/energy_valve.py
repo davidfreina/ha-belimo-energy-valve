@@ -10,6 +10,11 @@ number less one. 32-bit values put the low word first.
 from enum import IntEnum, IntFlag
 from typing import TYPE_CHECKING, Any
 
+from modbus_connection import (
+    IllegalDataAddressError,
+    IllegalDataValueError,
+    IllegalFunctionError,
+)
 from modbus_connection.model import (
     Component,
     Device,
@@ -34,18 +39,8 @@ CONNECT_DELAY = 0.05
 NOT_SUPPORTED = 0xFFFF
 """What a register reads when the valve or its settings do not support it."""
 NOT_SUPPORTED_32 = 0xFFFFFFFF
-
-FIRMWARE_ERROR_STATE = 420
-"""From here on the valve has the 32-bit error state and a bus fail action.
-
-Version 4.1 has 14 bits at another address, and a bus fail setpoint in %
-where the bus fail action is now.
-"""
-FIRMWARE_STARTUP_ACTION = 430
-"""From here on the bus fail action can be applied right after startup.
-
-Belimo's documents do not say which version introduced it; 4.3.3 has it.
-"""
+REFUSALS = (IllegalDataAddressError, IllegalDataValueError, IllegalFunctionError)
+"""How a device answers a read of a register it does not have."""
 
 
 class ValveStartingError(Exception):
@@ -187,8 +182,12 @@ class ValveComponent(Component):
     max_gap = 0
 
 
-class Firmware(ValveComponent):
-    """The firmware version; also how a valve that is starting is told apart."""
+class CommunicationModule(ValveComponent):
+    """
+    The communication module; also how a valve that is starting is told apart.
+
+    Its version is not that of the valve: one on 4.3.3 has a module on 3.02.
+    """
 
     version = integer(103, signed=False, nan=NOT_SUPPORTED)
     """400 stands for version 4.00."""
@@ -295,7 +294,7 @@ class DeltaTStatus(ValveComponent):
 
 
 class ErrorState(ValveComponent):
-    """The error state of firmware 4.2 and newer."""
+    """The error state of newer firmware; version 4.1 does not have it."""
 
     malfunction = flags(
         157, Malfunction, count=2, word_order="little", nan=NOT_SUPPORTED_32
@@ -312,8 +311,7 @@ class EnergyValve(Device):
     """
     An Energy Valve 4 reached through a ``ModbusUnit``.
 
-    Call ``async_identify()`` first: it settles which registers the firmware
-    has. A valve that does not tell its firmware is taken to be on 4.2.
+    Call ``async_identify()`` first: it settles which registers the valve has.
     """
 
     READINGS = (
@@ -338,7 +336,7 @@ class EnergyValve(Device):
         """Set up every group of registers."""
         super().__init__(unit)
         unit.require_connect_delay(CONNECT_DELAY)
-        self.firmware = Firmware(unit)
+        self.module = CommunicationModule(unit)
         self.identity = Identity(unit)
         self.control = Control(unit)
         self.mode = Mode(unit)
@@ -353,7 +351,9 @@ class EnergyValve(Device):
         self.meters = Meters(unit)
         self.delta_t_status = DeltaTStatus(unit)
         self.error_state: ErrorState | LegacyErrorState = ErrorState(unit)
-        self.identified_firmware: int | None = None
+        self.probe_error_state = ErrorState(unit)
+        self.probe_startup = BusFailStartup(unit)
+        self._features = (True, False)
 
     async def async_identify(self) -> None:
         """
@@ -372,25 +372,43 @@ class EnergyValve(Device):
             raise NotAnEnergyValveError(self.identity.device_type.name)
 
         unit = self.modbus_unit
-        version = self.identified_firmware = self.firmware.version
-        modern = version is None or version >= FIRMWARE_ERROR_STATE
-        self.error_state = ErrorState(unit) if modern else LegacyErrorState(unit)
-        self.bus_fail = BusFail(unit) if modern else None
-        startup = version is not None and version >= FIRMWARE_STARTUP_ACTION
-        self.bus_fail_startup = BusFailStartup(unit) if startup else None
+        self._features = await self._async_detect_features()
+        has_error_state, has_startup_action = self._features
+        self.error_state = (
+            ErrorState(unit) if has_error_state else LegacyErrorState(unit)
+        )
+        # Older firmware has a bus fail setpoint in % where the action is now.
+        self.bus_fail = BusFail(unit) if has_error_state else None
+        self.bus_fail_startup = BusFailStartup(unit) if has_startup_action else None
+
+    async def async_features_changed(self) -> bool:
+        """Whether other registers are there than when it was identified."""
+        return await self._async_detect_features() != self._features
+
+    async def _async_detect_features(self) -> tuple[bool, bool]:
+        """
+        Try the registers only newer firmware has.
+
+        The valve does not tell its firmware version: the version it has a
+        register for is that of its communication module.
+        """
+        report = await self._async_poll(("probe_error_state", "probe_startup"))
+        for err in report.failed.values():
+            if not isinstance(err, REFUSALS):
+                raise err
+        return (
+            "probe_error_state" in report.updated
+            and self.probe_error_state.malfunction is not None,
+            "probe_startup" in report.updated
+            and self.probe_startup.bus_fail_after_startup is not None,
+        )
 
     @property
-    def firmware_version(self) -> str | None:
-        """The firmware version the way Belimo writes it, such as 4.00."""
-        if (version := self.firmware.version) is None:
+    def module_version(self) -> str | None:
+        """The version of the communication module, such as 4.00."""
+        if (version := self.module.version) is None:
             return None
         return f"{version // 100}.{version % 100:02d}"
-
-    @property
-    def firmware_changed(self) -> bool:
-        """Whether the valve was updated since it was identified."""
-        version = self.firmware.version
-        return version is not None and version != self.identified_firmware
 
     @property
     def serial_parts(self) -> tuple[int, int, int] | None:
@@ -447,10 +465,10 @@ class EnergyValve(Device):
         Read ``names``, unless the valve is still starting.
 
         For up to 190 seconds after power-up every register reads 0, the
-        meters included. The firmware version is never 0 otherwise.
+        meters included. The module's version is never 0 otherwise.
         """
-        report = await self.async_poll(("firmware",))
-        if "firmware" in report.updated and self.firmware.version == 0:
+        report = await self.async_poll(("module",))
+        if "module" in report.updated and self.module.version == 0:
             raise ValveStartingError
         return await self.async_poll(names, report)
 
@@ -465,5 +483,5 @@ class EnergyValve(Device):
     async def async_read_raw(self, names: Iterable[str] | None = None) -> Raw:
         """Every register the integration reads, undecoded, for diagnostics."""
         if names is None:
-            names = ("firmware", "identity", *self.components)
+            names = ("module", "identity", *self.components)
         return await super().async_read_raw(names)

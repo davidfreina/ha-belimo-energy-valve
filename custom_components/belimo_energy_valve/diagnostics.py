@@ -33,7 +33,7 @@ async def async_get_config_entry_diagnostics(
         }
 
     return {
-        "firmware": data.valve.firmware_version,
+        "communication_module": data.valve.module_version,
         "components": data.valve.components,
         "failed": {
             name: type(err).__name__

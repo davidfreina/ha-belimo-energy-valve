@@ -51,6 +51,11 @@ class EnergyValveCoordinator(DataUpdateCoordinator[UpdateReport]):
     async def _async_update_data(self) -> UpdateReport:
         try:
             report = await self._poll()
+            # An update interrupts the connection and can bring new registers.
+            features_changed = (
+                not self.last_update_success
+                and await self.valve.async_features_changed()
+            )
         except ValveStartingError as err:
             raise UpdateFailed(
                 translation_domain=DOMAIN, translation_key="valve_starting"
@@ -72,12 +77,7 @@ class EnergyValveCoordinator(DataUpdateCoordinator[UpdateReport]):
             _LOGGER.info("%s: %s is available again", self.name, name)
         self._failed = frozenset(report.failed)
 
-        if self.valve.firmware_changed:
-            # Another firmware can have other registers: set up from scratch.
-            _LOGGER.info(
-                "%s: firmware is now %s, reloading",
-                self.name,
-                self.valve.firmware_version,
-            )
+        if features_changed:
+            _LOGGER.info("%s: the valve was updated, reloading", self.name)
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
         return report

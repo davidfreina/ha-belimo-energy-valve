@@ -16,15 +16,17 @@ This is a community project. It is not made, supported or endorsed by Belimo.
 | **Settings** | Control mode, setpoint source, ΔT limitation and ΔT setpoint, bus fail action, bus watchdog timeout, bus fail action after startup |
 | **Malfunctions** | One problem sensor per malfunction the valve can report, such as a blocked actuator, reverse flow, air in the flow sensor, freeze warning or an expired bus watchdog |
 
-What is there depends on the valve's firmware:
+What is there depends on the valve's firmware. The integration asks the valve
+which registers it has, also after a firmware update:
 
-| Firmware | |
-| :--- | :--- |
-| 4.1 | 14 malfunctions; no bus fail action or watchdog settings |
-| 4.2 | 19 malfunctions, bus fail action and watchdog timeout |
-| 4.3 | The bus fail action after startup as well |
+- With version 4.1 there are 14 malfunctions, and no bus fail action or
+  watchdog settings.
+- Newer versions have 19 malfunctions, the bus fail action and the watchdog
+  timeout, and the latest ones the bus fail action after startup as well.
 
-After a firmware update the integration picks up the new version by itself.
+The valve does not tell its own firmware version over Modbus, only that of its
+communication module, so Home Assistant does not show one.
+
 Versions 1 to 3 of the Energy Valve have a different register map and are not
 supported.
 
@@ -108,11 +110,9 @@ without the serial number and the address of your valve.
 
 ## Status
 
-Written from Belimo's Modbus documents for version 4.1 and firmware 4.3.3. The
-measurements, heating meters, setpoint, override and ΔT settings come from an
-integration in daily use on a valve with firmware 4.2.2. Cooling, glycol,
-control mode, setpoint source, the watchdog timeout, RS485 and firmware 4.1
-have only been tested against a simulated valve so far. Reports are welcome.
+Written from Belimo's Modbus documents for version 4.1 and 4.3.3, and in use on
+one valve over Modbus TCP. Cooling, glycol, RS485 and firmware 4.1 have only
+been tested against a simulated valve so far. Reports are welcome.
 
 Differential pressure control needs an extra sensor; its measurements are not
 covered yet.

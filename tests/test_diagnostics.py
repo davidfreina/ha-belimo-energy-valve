@@ -21,7 +21,7 @@ async def test_diagnostics(
 ) -> None:
     """Test the registers are in there undecoded, the serial number is not."""
     diag = await get_diagnostics_for_config_entry(hass, hass_client, loaded)
-    assert diag["firmware"] == "4.33"
+    assert diag["communication_module"] == "3.02"
     assert diag["read_error"] is None
     assert diag["raw"]["holding"]["4"] == 6312
     assert diag["raw"]["holding"]["100"] == "**REDACTED**"

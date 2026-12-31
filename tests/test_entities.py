@@ -25,7 +25,7 @@ from custom_components.belimo_energy_valve.energy_valve import (
     Malfunction,
 )
 
-from . import seed, words
+from . import words
 
 if TYPE_CHECKING:
     from unittest.mock import MagicMock
@@ -84,14 +84,32 @@ async def test_each_malfunction_turns_its_own_sensor_on(
     assert on == [f"{loaded.entry_id}_malfunction_{malfunction.name.lower()}"]
 
 
+async def test_the_module_version_hides_nothing(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """Test a valve with a module on 3.02 has every malfunction and setting."""
+    assert loaded.runtime_data.valve.module_version == "3.02"
+    assert len(hass.states.async_all("binary_sensor")) == len(Malfunction)
+    assert hass.states.get("select.valve_bus_fail_action").state == "close"
+    assert hass.states.get(STARTUP_SWITCH).state == STATE_OFF
+
+
 @pytest.mark.usefixtures("get_unit")
+@pytest.mark.parametrize("refuses", [True, False])
 async def test_firmware_4_1(
-    hass: HomeAssistant, config_entry: MockConfigEntry, unit: MockModbusUnit
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    unit: MockModbusUnit,
+    refuses: bool,
 ) -> None:
     """Test old firmware's faults come from register 105, 14 bits of them."""
-    seed(unit, firmware=410)
     unit.holding[104] = Malfunction.REVERSE_FLOW
-    unit.fail_read(157, IllegalDataAddressError())
+    if refuses:
+        unit.fail_read(157, IllegalDataAddressError())
+        unit.fail_read(107, IllegalDataAddressError())
+    else:
+        unit.holding[157] = [0xFFFF, 0xFFFF]
+        unit.holding[107] = 0xFFFF
     await _setup(hass, config_entry)
 
     assert hass.states.get(REVERSE_FLOW).state == STATE_ON
@@ -104,11 +122,11 @@ async def test_firmware_4_1(
 
 
 @pytest.mark.usefixtures("get_unit")
-async def test_firmware_4_2(
+async def test_firmware_without_the_startup_action(
     hass: HomeAssistant, config_entry: MockConfigEntry, unit: MockModbusUnit
 ) -> None:
-    """Test 4.2 has the watchdog, but not the action after startup."""
-    seed(unit, firmware=422)
+    """Test the watchdog is there without the action after startup."""
+    unit.holding[107] = 0xFFFF
     unit.holding[157] = words(Malfunction.BUS_WATCHDOG_TRIGGERED)
     await _setup(hass, config_entry)
     assert hass.states.get(WATCHDOG).state == STATE_ON

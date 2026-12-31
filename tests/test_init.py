@@ -4,12 +4,13 @@ from typing import TYPE_CHECKING
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import STATE_OFF, STATE_UNAVAILABLE
 from homeassistant.helpers import device_registry as dr
 from modbus_connection import (
     IllegalDataAddressError,
     ModbusConnectionError,
     ModbusTcpParams,
+    ServerDeviceBusyError,
 )
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
@@ -27,6 +28,7 @@ if TYPE_CHECKING:
 
 POSITION = "sensor.valve_valve_position"
 T1 = "sensor.valve_remote_temperature_t1"
+STARTUP_SWITCH = "switch.valve_bus_fail_action_after_startup"
 HEATING_ENERGY = "sensor.valve_heating_energy"
 
 
@@ -92,12 +94,12 @@ async def test_setup_refuses_another_product(
 async def test_device(
     loaded: MockConfigEntry, device_registry: dr.DeviceRegistry
 ) -> None:
-    """Test the valve is a device with its firmware and serial number."""
+    """Test the valve is a device with its serial number."""
     (device,) = dr.async_entries_for_config_entry(device_registry, loaded.entry_id)
     assert device.identifiers == {(DOMAIN, loaded.entry_id)}
     assert device.manufacturer == "Belimo"
     assert device.model == "Energy Valve 4"
-    assert device.sw_version == "4.33"
+    assert device.sw_version is None
     assert device.serial_number == "00839-31324-xxx-008"
 
 
@@ -142,8 +144,8 @@ async def test_a_power_cut_does_not_reset_the_meters(
     assert hass.states.get(POSITION).state == STATE_UNAVAILABLE
     assert hass.states.get(HEATING_ENERGY).state == "98765"
 
-    # The firmware is back before the meters are.
-    unit.holding[103] = 433
+    # The module is back before the meters are.
+    unit.holding[103] = 302
     await _next_poll(hass, freezer)
     assert hass.states.get(HEATING_ENERGY).state == "98765"
 
@@ -154,18 +156,53 @@ async def test_a_power_cut_does_not_reset_the_meters(
     assert hass.states.get(POSITION).state == "63.12"
 
 
-async def test_a_firmware_update_reloads_the_entry(
+async def test_a_firmware_update_is_noticed(
     hass: HomeAssistant,
-    loaded: MockConfigEntry,
+    config_entry: MockConfigEntry,
+    get_unit: MagicMock,
     unit: MockModbusUnit,
-    device_registry: dr.DeviceRegistry,
     freezer: FrozenDateTimeFactory,
 ) -> None:
-    """Test new firmware is picked up without a restart."""
-    unit.holding[103] = 440
+    """Test registers new firmware brings are there without a restart."""
+    unit.holding[107] = 0xFFFF
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(STARTUP_SWITCH) is None
+
+    power_up(unit)
+    await _next_poll(hass, freezer)
+    seed(unit)
+    await _next_poll(hass, freezer)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert config_entry.state is ConfigEntryState.LOADED
+    assert hass.states.get(STARTUP_SWITCH).state == STATE_OFF
+    assert get_unit.call_count == 2
+
+
+async def test_a_power_cut_alone_does_not_reload(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    get_unit: MagicMock,
+    unit: MockModbusUnit,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Test the entry stays set up when the same valve comes back."""
+    power_up(unit)
+    await _next_poll(hass, freezer)
+    seed(unit)
     await _next_poll(hass, freezer)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert loaded.state is ConfigEntryState.LOADED
-    assert loaded.runtime_data.valve.identified_firmware == 440
-    (device,) = dr.async_entries_for_config_entry(device_registry, loaded.entry_id)
-    assert device.sw_version == "4.40"
+    assert get_unit.call_count == 1
+
+
+@pytest.mark.usefixtures("get_unit")
+async def test_setup_retries_an_unclear_answer(
+    hass: HomeAssistant, config_entry: MockConfigEntry, unit: MockModbusUnit
+) -> None:
+    """Test a busy valve is not mistaken for one without the registers."""
+    unit.fail_read(157, ServerDeviceBusyError())
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    assert config_entry.state is ConfigEntryState.SETUP_RETRY
