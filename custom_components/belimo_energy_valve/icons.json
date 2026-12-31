@@ -1,0 +1,48 @@
+{
+  "entity": {
+    "number": {
+      "bus_watchdog_timeout": {
+        "default": "mdi:timer-alert-outline"
+      },
+      "delta_t_setpoint": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "setpoint": {
+        "default": "mdi:valve"
+      }
+    },
+    "select": {
+      "bus_fail_action": {
+        "default": "mdi:lan-disconnect"
+      },
+      "control_mode": {
+        "default": "mdi:tune"
+      },
+      "delta_t_limitation": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "override_control": {
+        "default": "mdi:valve"
+      },
+      "setpoint_source": {
+        "default": "mdi:import"
+      }
+    },
+    "sensor": {
+      "delta_t_manager_status": {
+        "default": "mdi:thermometer-auto"
+      },
+      "glycol_concentration": {
+        "default": "mdi:water-percent"
+      },
+      "relative_position": {
+        "default": "mdi:valve"
+      }
+    },
+    "switch": {
+      "bus_fail_after_startup": {
+        "default": "mdi:restart-alert"
+      }
+    }
+  }
+}

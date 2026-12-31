@@ -1,0 +1,255 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Das Ventil ist bereits eingerichtet",
+      "another_valve": "Diese Einstellungen führen zu einem anderen Ventil. Füge es stattdessen als neues Gerät hinzu.",
+      "reconfigure_successful": "Die Neukonfiguration war erfolgreich"
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen: {error}",
+      "not_an_energy_valve": "Das Gerät hat geantwortet, ist aber kein Belimo Energy Valve.",
+      "unknown": "Unerwarteter Fehler",
+      "valve_starting": "Das Ventil startet noch, das dauert bis zu 190 Sekunden. Versuche es gleich noch einmal."
+    },
+    "step": {
+      "reconfigure": {
+        "description": "Wie ist das Ventil jetzt angeschlossen?",
+        "menu_options": {
+          "serial": "Serielle Schnittstelle (Modbus RTU)",
+          "tcp": "Netzwerk (Modbus TCP)"
+        }
+      },
+      "serial": {
+        "data": {
+          "baudrate": "Baudrate",
+          "device": "Serielle Schnittstelle",
+          "framing": "Datenbits, Parität und Stoppbits",
+          "unit_id": "Modbus-Unit-ID"
+        },
+        "data_description": {
+          "baudrate": "Ab Werk 38400.",
+          "device": "Die serielle Schnittstelle, an der der RS485-Bus hängt.",
+          "framing": "Ab Werk 8N2.",
+          "unit_id": "Die Modbus-Adresse des Ventils. Ab Werk 1."
+        },
+        "description": "Das Ventil an einem RS485-Bus an einer seriellen Schnittstelle. Die Einstellungen müssen denen am Ventil entsprechen."
+      },
+      "tcp": {
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Modbus-Unit-ID"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse des Ventils oder des Gateways.",
+          "port": "Der Modbus-TCP-Port. Ab Werk 502.",
+          "unit_id": "Die Modbus-Adresse des Ventils. Ab Werk 1."
+        },
+        "description": "Das Ventil in deinem Netzwerk oder ein Modbus-TCP-Gateway, an dem sein RS485-Bus hängt."
+      },
+      "user": {
+        "description": "Wie ist das Ventil angeschlossen? In beiden Fällen muss am Ventil Modbus als Busprotokoll aktiv sein. Das stellst du in der App Belimo Assistant oder auf der Webseite des Ventils ein.",
+        "menu_options": {
+          "serial": "Serielle Schnittstelle (Modbus RTU)",
+          "tcp": "Netzwerk (Modbus TCP)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "malfunction_actuator_cannot_move": {
+        "name": "Antrieb blockiert"
+      },
+      "malfunction_body_temperature_error": {
+        "name": "Fehler Ventiltemperatur"
+      },
+      "malfunction_bus_fail_action_after_startup": {
+        "name": "Busausfall-Aktion nach Start aktiv"
+      },
+      "malfunction_bus_watchdog_triggered": {
+        "name": "Bus-Watchdog ausgelöst"
+      },
+      "malfunction_differential_pressure_not_reached": {
+        "name": "Differenzdruck-Sollwert nicht erreicht"
+      },
+      "malfunction_end_of_life": {
+        "name": "Lebensdauer erreicht"
+      },
+      "malfunction_flow_exceeds_nominal": {
+        "name": "Durchfluss über Nenndurchfluss"
+      },
+      "malfunction_flow_measurement_error": {
+        "name": "Fehler Durchflussmessung"
+      },
+      "malfunction_flow_setpoint_not_reached": {
+        "name": "Durchfluss-Sollwert nicht erreicht"
+      },
+      "malfunction_flow_with_closed_valve": {
+        "name": "Durchfluss bei geschlossenem Ventil"
+      },
+      "malfunction_freeze_warning": {
+        "name": "Frostwarnung"
+      },
+      "malfunction_gear_disengaged": {
+        "name": "Getriebe ausgerastet"
+      },
+      "malfunction_glycol_detected": {
+        "name": "Glykol erkannt"
+      },
+      "malfunction_minimum_position_applied": {
+        "name": "Minimale Position aktiv"
+      },
+      "malfunction_no_actuator_communication": {
+        "name": "Keine Kommunikation zum Antrieb"
+      },
+      "malfunction_no_differential_pressure": {
+        "name": "Kein Differenzdruck erkannt"
+      },
+      "malfunction_power_setpoint_not_reached": {
+        "name": "Leistungs-Sollwert nicht erreicht"
+      },
+      "malfunction_remote_temperature_error": {
+        "name": "Fehler externe Temperatur"
+      },
+      "malfunction_reverse_flow": {
+        "name": "Rückfluss"
+      },
+      "malfunction_sensor_communication_interrupted": {
+        "name": "Kommunikation zum Sensor unterbrochen"
+      }
+    },
+    "number": {
+      "bus_watchdog_timeout": {
+        "name": "Bus-Watchdog Zeitlimit"
+      },
+      "delta_t_setpoint": {
+        "name": "Delta T Soll"
+      },
+      "setpoint": {
+        "name": "Sollwert"
+      }
+    },
+    "select": {
+      "bus_fail_action": {
+        "name": "Busausfall-Aktion",
+        "state": {
+          "close": "Schließen",
+          "maximum": "Maximum",
+          "minimum": "Minimum",
+          "none": "Keine",
+          "open": "Öffnen"
+        }
+      },
+      "control_mode": {
+        "name": "Regelungsart",
+        "state": {
+          "differential_pressure": "Differenzdruck",
+          "flow": "Durchfluss",
+          "position": "Position",
+          "power": "Leistung"
+        }
+      },
+      "delta_t_limitation": {
+        "name": "Delta-T-Limitierung",
+        "state": {
+          "disabled": "Delta-T-Manager nicht aktiv",
+          "dt_manager": "Delta-T-Manager aktiv",
+          "dt_manager_scaling": "Delta-T-Manager aktiv mit Limitierung"
+        }
+      },
+      "override_control": {
+        "name": "Zwangssteuerung",
+        "state": {
+          "close": "Schließen",
+          "maximum_flow": "Maximaler Durchfluss",
+          "minimum_flow": "Minimaler Durchfluss",
+          "motor_stop": "Motorstopp",
+          "nominal_flow": "Nenndurchfluss",
+          "none": "Keine",
+          "open": "Öffnen"
+        }
+      },
+      "setpoint_source": {
+        "name": "Sollwertquelle",
+        "state": {
+          "analog": "Analogeingang",
+          "bus": "Bus"
+        }
+      }
+    },
+    "sensor": {
+      "body_temperature": {
+        "name": "Ventiltemperatur (T2)"
+      },
+      "cooling_energy": {
+        "name": "Kühlenergie"
+      },
+      "cooling_power": {
+        "name": "Kühlleistung"
+      },
+      "delta_t": {
+        "name": "Delta T"
+      },
+      "delta_t_manager_status": {
+        "name": "Status Delta-T-Manager",
+        "state": {
+          "active": "Aktiv",
+          "not_selected": "Nicht aktiv",
+          "scaling_active": "Limitierung aktiv",
+          "scaling_standby": "Limitierung Standby",
+          "standby": "Standby"
+        }
+      },
+      "flow": {
+        "name": "Durchfluss"
+      },
+      "glycol_concentration": {
+        "name": "Glykolanteil"
+      },
+      "heating_energy": {
+        "name": "Heizenergie"
+      },
+      "heating_power": {
+        "name": "Heizleistung"
+      },
+      "relative_position": {
+        "name": "Ventilposition"
+      },
+      "remote_temperature": {
+        "name": "Externe Temperatur (T1)"
+      },
+      "sensor_1_temperature": {
+        "name": "Temperatur Sensor 1"
+      },
+      "volume": {
+        "name": "Volumen"
+      }
+    },
+    "switch": {
+      "bus_fail_after_startup": {
+        "name": "Busausfall-Aktion nach Start"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_value": {
+      "message": "Das Ventil nimmt {value} hier nicht an."
+    },
+    "modbus_error": {
+      "message": "Fehler bei der Kommunikation mit dem Ventil."
+    },
+    "not_an_energy_valve": {
+      "message": "Das Gerät hat geantwortet, ist aber kein Belimo Energy Valve."
+    },
+    "nothing_answered": {
+      "message": "Das Ventil hat jede Abfrage abgelehnt."
+    },
+    "valve_starting": {
+      "message": "Das Ventil startet noch."
+    },
+    "write_failed": {
+      "message": "Schreiben auf das Ventil fehlgeschlagen."
+    }
+  }
+}

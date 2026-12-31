@@ -1,0 +1,14 @@
+{
+  "domain": "belimo_energy_valve",
+  "name": "Belimo Energy Valve",
+  "codeowners": ["@davidfreina"],
+  "config_flow": true,
+  "dependencies": ["modbus", "usb"],
+  "documentation": "https://github.com/davidfreina/ha-belimo-energy-valve",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/davidfreina/ha-belimo-energy-valve/issues",
+  "loggers": ["modbus_connection", "tmodbus"],
+  "requirements": ["modbus-connection[tmodbus]>=4.12.4"],
+  "version": "0.1.0"
+}

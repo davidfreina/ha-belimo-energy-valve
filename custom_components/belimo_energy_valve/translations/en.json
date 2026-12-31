@@ -1,0 +1,255 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Valve is already configured",
+      "another_valve": "These settings lead to a different valve. Add it as a new device instead.",
+      "reconfigure_successful": "Reconfiguration was successful"
+    },
+    "error": {
+      "cannot_connect": "Failed to connect: {error}",
+      "not_an_energy_valve": "The device answered, but it is not a Belimo Energy Valve.",
+      "unknown": "Unexpected error",
+      "valve_starting": "The valve is still starting, which takes up to 190 seconds. Try again shortly."
+    },
+    "step": {
+      "reconfigure": {
+        "description": "How is the valve connected now?",
+        "menu_options": {
+          "serial": "Serial port (Modbus RTU)",
+          "tcp": "Network (Modbus TCP)"
+        }
+      },
+      "serial": {
+        "data": {
+          "baudrate": "Baud rate",
+          "device": "Serial port",
+          "framing": "Data bits, parity and stop bits",
+          "unit_id": "Modbus unit ID"
+        },
+        "data_description": {
+          "baudrate": "The valve uses 38400 unless you changed it.",
+          "device": "The serial port the RS485 bus is wired to.",
+          "framing": "The valve uses 8N2 unless you changed it.",
+          "unit_id": "The valve's Modbus address. The valve uses 1 unless you changed it."
+        },
+        "description": "The valve on an RS485 bus wired to a serial port. The settings must match those on the valve."
+      },
+      "tcp": {
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Modbus unit ID"
+        },
+        "data_description": {
+          "host": "The hostname or IP address of the valve or the gateway.",
+          "port": "The Modbus TCP port. The valve uses 502 unless you changed it.",
+          "unit_id": "The valve's Modbus address. The valve uses 1 unless you changed it."
+        },
+        "description": "The valve on your network, or a Modbus TCP gateway its RS485 bus is wired to."
+      },
+      "user": {
+        "description": "How is the valve connected? In both cases Modbus has to be the active bus protocol on the valve. You set that in the Belimo Assistant app or on the valve's web page.",
+        "menu_options": {
+          "serial": "Serial port (Modbus RTU)",
+          "tcp": "Network (Modbus TCP)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "malfunction_actuator_cannot_move": {
+        "name": "Actuator cannot move"
+      },
+      "malfunction_body_temperature_error": {
+        "name": "Valve body temperature error"
+      },
+      "malfunction_bus_fail_action_after_startup": {
+        "name": "Bus fail action after startup active"
+      },
+      "malfunction_bus_watchdog_triggered": {
+        "name": "Bus watchdog triggered"
+      },
+      "malfunction_differential_pressure_not_reached": {
+        "name": "Differential pressure setpoint not reached"
+      },
+      "malfunction_end_of_life": {
+        "name": "Device end of life reached"
+      },
+      "malfunction_flow_exceeds_nominal": {
+        "name": "Flow exceeds nominal flow"
+      },
+      "malfunction_flow_measurement_error": {
+        "name": "Flow measurement error"
+      },
+      "malfunction_flow_setpoint_not_reached": {
+        "name": "Flow setpoint not reached"
+      },
+      "malfunction_flow_with_closed_valve": {
+        "name": "Flow with closed valve"
+      },
+      "malfunction_freeze_warning": {
+        "name": "Freeze warning"
+      },
+      "malfunction_gear_disengaged": {
+        "name": "Gear train disengaged"
+      },
+      "malfunction_glycol_detected": {
+        "name": "Glycol detected"
+      },
+      "malfunction_minimum_position_applied": {
+        "name": "Minimum position applied"
+      },
+      "malfunction_no_actuator_communication": {
+        "name": "No communication to actuator"
+      },
+      "malfunction_no_differential_pressure": {
+        "name": "No differential pressure detected"
+      },
+      "malfunction_power_setpoint_not_reached": {
+        "name": "Power setpoint not reached"
+      },
+      "malfunction_remote_temperature_error": {
+        "name": "Remote temperature error"
+      },
+      "malfunction_reverse_flow": {
+        "name": "Reverse flow"
+      },
+      "malfunction_sensor_communication_interrupted": {
+        "name": "Communication to sensor interrupted"
+      }
+    },
+    "number": {
+      "bus_watchdog_timeout": {
+        "name": "Bus watchdog timeout"
+      },
+      "delta_t_setpoint": {
+        "name": "Delta T setpoint"
+      },
+      "setpoint": {
+        "name": "Setpoint"
+      }
+    },
+    "select": {
+      "bus_fail_action": {
+        "name": "Bus fail action",
+        "state": {
+          "close": "Close",
+          "maximum": "Maximum",
+          "minimum": "Minimum",
+          "none": "None",
+          "open": "Open"
+        }
+      },
+      "control_mode": {
+        "name": "Control mode",
+        "state": {
+          "differential_pressure": "Differential pressure",
+          "flow": "Flow",
+          "position": "Position",
+          "power": "Power"
+        }
+      },
+      "delta_t_limitation": {
+        "name": "Delta T limitation",
+        "state": {
+          "disabled": "Disabled",
+          "dt_manager": "Delta T manager",
+          "dt_manager_scaling": "Delta T manager with scaling"
+        }
+      },
+      "override_control": {
+        "name": "Override control",
+        "state": {
+          "close": "Close",
+          "maximum_flow": "Maximum flow",
+          "minimum_flow": "Minimum flow",
+          "motor_stop": "Motor stop",
+          "nominal_flow": "Nominal flow",
+          "none": "None",
+          "open": "Open"
+        }
+      },
+      "setpoint_source": {
+        "name": "Setpoint source",
+        "state": {
+          "analog": "Analog input",
+          "bus": "Bus"
+        }
+      }
+    },
+    "sensor": {
+      "body_temperature": {
+        "name": "Valve body temperature (T2)"
+      },
+      "cooling_energy": {
+        "name": "Cooling energy"
+      },
+      "cooling_power": {
+        "name": "Cooling power"
+      },
+      "delta_t": {
+        "name": "Delta T"
+      },
+      "delta_t_manager_status": {
+        "name": "Delta T manager status",
+        "state": {
+          "active": "Active",
+          "not_selected": "Not selected",
+          "scaling_active": "Scaling active",
+          "scaling_standby": "Scaling standby",
+          "standby": "Standby"
+        }
+      },
+      "flow": {
+        "name": "Flow"
+      },
+      "glycol_concentration": {
+        "name": "Glycol concentration"
+      },
+      "heating_energy": {
+        "name": "Heating energy"
+      },
+      "heating_power": {
+        "name": "Heating power"
+      },
+      "relative_position": {
+        "name": "Valve position"
+      },
+      "remote_temperature": {
+        "name": "Remote temperature (T1)"
+      },
+      "sensor_1_temperature": {
+        "name": "Sensor 1 temperature"
+      },
+      "volume": {
+        "name": "Volume"
+      }
+    },
+    "switch": {
+      "bus_fail_after_startup": {
+        "name": "Bus fail action after startup"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_value": {
+      "message": "The valve does not accept {value} here."
+    },
+    "modbus_error": {
+      "message": "Error communicating with the valve."
+    },
+    "not_an_energy_valve": {
+      "message": "The device answered, but it is not a Belimo Energy Valve."
+    },
+    "nothing_answered": {
+      "message": "The valve refused every read."
+    },
+    "valve_starting": {
+      "message": "The valve is still starting."
+    },
+    "write_failed": {
+      "message": "Failed to write to the valve."
+    }
+  }
+}
