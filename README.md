@@ -38,12 +38,23 @@ supported.
 
 ## Installation
 
-### HACS
+### Marketplace
 
-1. In HACS, open the menu, choose **Custom repositories** and add
-   `https://github.com/davidfreina/ha-belimo-energy-valve` with the type
-   **Integration**.
-2. Download **Belimo Energy Valve** and restart Home Assistant.
+[![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=davidfreina&repository=ha-belimo-energy-valve&category=integration)
+
+This integration is not in the Marketplace catalog, so you add it as a custom
+repository. That takes an administrator and a GitHub account; if yours is not
+connected yet, Home Assistant asks you to do so along the way.
+
+1. Select the button above and let Home Assistant add the repository. Or go to
+   **Settings** > **Marketplace**, select **Add from link** and enter
+   `https://github.com/davidfreina/ha-belimo-energy-valve`.
+2. Open **Belimo Energy Valve** in the Marketplace and select **Install**.
+3. Restart Home Assistant if it asks you to.
+
+The Marketplace is part of Home Assistant 2026.11 and newer, where it replaces
+HACS. On Home Assistant 2026.10, add the same address in HACS under **Custom
+repositories**, with the type **Integration**.
 
 ### Manually
 
